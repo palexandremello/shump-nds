@@ -13,7 +13,7 @@ int speed = 0;
 
 void player_init(void) {
   ship.sprt = sprite_create(nave01Tiles, nave01TilesLen, SpriteSize_64x32);
-  ship.hitbox = hitbox_create(0, 0, 64, 32);
+  ship.hitbox = hitbox_create(26, 8, 13, 16);
   dmaCopy(nave01Pal, SPRITE_PALETTE, nave01PalLen);
   player_reset();
 }

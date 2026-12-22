@@ -1,5 +1,6 @@
 #include "game/game.h"
 #include "engine/collision.h"
+#include "engine/debug.h"
 #include "game/bullets.h"
 #include "game/enemies.h"
 #include "game/player.h"
@@ -11,6 +12,7 @@ static int score = 0;
 static int bg = 0;
 static int scroll_y = 0;
 static bool game_over = false;
+static bool debug_mode = false;
 
 static void reset_game(void) {
   game_over = false;
@@ -67,6 +69,7 @@ static void check_ship_hits(void) {
 
 void game_init(void) {
   oamInit(&oamMain, SpriteMapping_1D_32, false);
+  debug_init();
   enemies_init();
   bullets_init();
   player_init();
@@ -88,6 +91,9 @@ void game_update(const InputState *input) {
     }
     return;
   }
+
+  if (is_action_just_pressed(input, KEY_R))
+    debug_mode = !debug_mode;
 
   if (is_action_just_pressed(input, KEY_A)) {
     PlayerShip *ship = player_get();
@@ -116,6 +122,25 @@ void game_render(void) {
   sprites_reset();
   bgSetScroll(bg, 0, scroll_y);
   bgUpdate();
+
+  if (debug_mode) {
+    PlayerShip *ship = player_get();
+    debug_draw_hitbox(ship->position, ship->hitbox);
+
+    Enemy *enemies = enemies_get();
+    for (int i = 0; i < MAX_ENEMIES; i++) {
+      if (enemies[i].is_active) {
+        debug_draw_hitbox(enemies[i].position, enemies[i].hitbox);
+      }
+    }
+
+    Bullet *bullets = bullets_get();
+    for (int i = 0; i < MAX_BULLETS; i++) {
+      if (bullets[i].is_active) {
+        debug_draw_hitbox(bullets[i].position, bullets[i].hitbox);
+      }
+    }
+  }
 
   player_draw();
   bullets_draw();
