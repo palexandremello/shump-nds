@@ -2,7 +2,8 @@
 #include "engine/gmath.h"
 #include "engine/input.h"
 #include "engine/sprite.h"
-#include <bullet.h>
+#include "game/bullets.h"
+
 #include <darkPurple.h>
 #include <enemy.h>
 #include <nave01.h>
@@ -10,7 +11,6 @@
 #include <ship.h>
 #include <stdio.h>
 #include <time.h>
-#include <tiro01.h>
 
 #define MS_TO_FRAMES(ms) ((ms) * 60 / 1000)
 #define GLYPH_WIDTH 8
@@ -40,6 +40,8 @@ void render();
 // game loop pattern
 void reset_game();
 
+// Bullet game methods
+void check_bullet_hits(void);
 // Enemy Methods
 void update_enemies();
 void reset_enemies();
@@ -67,14 +69,14 @@ int main(int argc, char **argv) {
   vramSetBankB(VRAM_B_MAIN_BG_0x06000000);
   oamInit(&oamMain, SpriteMapping_1D_32, false);
 
-  bullet_sprite = sprite_create(tiro01Tiles, tiro01TilesLen, SpriteSize_64x32);
   enemy_sprt = sprite_create(enemyTiles, enemyTilesLen, SpriteSize_32x32);
   ship.sprt = sprite_create(nave01Tiles, nave01TilesLen, SpriteSize_64x32);
+
+  bullets_init();
 
   bg = bgInit(0, BgType_Text4bpp, BgSize_T_256x256, 0, 1);
 
   dmaCopy(shipPal, SPRITE_PALETTE, shipPalLen);
-  dmaCopy(tiro01Pal, SPRITE_PALETTE + 16, tiro01PalLen);
   dmaCopy(enemyPal, SPRITE_PALETTE + (16 * 2), enemyPalLen);
 
   dmaCopy(darkPurpleTiles, bgGetGfxPtr(bg), darkPurpleTilesLen);
@@ -106,21 +108,10 @@ void update_game(const InputState *input) {
   // update method
   update_enemies();
   if (is_action_just_pressed(input, KEY_A)) {
+    Vec2 origin =
+        vec2_create(ship.position.x + (ship_size.x >> 1), ship.position.y);
 
-    for (int id = 0; id < MAX_BULLETS; id++) {
-
-      if (!bullets[id].is_active) {
-        bullets[id].is_active = true;
-        bullets[id].sprt = &bullet_sprite;
-
-        Vec2 bullet_size = sprite_size_px(bullets[id].sprt);
-
-        bullets[id].position.x =
-            ship.position.x + (ship_size.x >> 1) - (bullet_size.x >> 1);
-        bullets[id].position.y = ship.position.y - bullet_size.y;
-        break;
-      }
-    }
+    bullets_fire(origin);
   }
 
   if (input->held & KEY_LEFT)
@@ -154,7 +145,8 @@ void update_game(const InputState *input) {
   }
 
   // update bullet
-  update_bullet();
+  bullets_update();
+  check_bullet_hits();
   scroll_y = (scroll_y - 1) & 255; // de 0 a 255, voltando sozinho
 }
 void render(void) {
@@ -165,11 +157,8 @@ void render(void) {
   bgUpdate();
 
   draw_sprite(&ship.sprt, ship.position, 0);
-  for (int id = 0; id < MAX_BULLETS; id++) {
-    if (bullets[id].is_active) {
-      draw_sprite(bullets[id].sprt, bullets[id].position, 1);
-    }
-  }
+
+  bullets_draw();
 
   for (int i = 0; i < MAX_ENEMIES; i++) {
     if (enemies[i].is_active) {
@@ -189,12 +178,39 @@ void reset_game() {
   score = 0;
   enemy_spawn_timer = 60;
   create_player_ship();
-  reset_bullets();
+  bullets_reset();
   reset_enemies();
 }
 
 void create_player_ship() { ship.position = vec2_create(100, 168); };
 
+void check_bullet_hits(void) {
+
+  // checks collision bullet with enemies
+  Bullet *bullets = bullets_get();
+
+  for (int i = 0; i < MAX_BULLETS; i++) {
+    if (bullets[i].is_active) {
+      Vec2 bullet_sprt_size = sprite_size_px(bullets[i].sprt);
+
+      for (int j = 0; j < MAX_ENEMIES; j++) {
+        if (enemies[j].is_active) {
+          Vec2 enemy_sprt_size = sprite_size_px(enemies[j].sprt);
+          bool is_collided =
+              is_colliding_aabb(bullets[i].position, bullet_sprt_size,
+                                enemies[j].position, enemy_sprt_size);
+
+          if (is_collided) {
+            enemies[j].is_active = false;
+            bullets[i].is_active = false;
+            score += 1;
+            break;
+          }
+        }
+      }
+    }
+  }
+}
 void reset_enemies() {
   for (int i = 0; i < MAX_ENEMIES; i++) {
     enemies[i].is_active = false;
@@ -241,48 +257,6 @@ void update_enemies() {
         enemies[i].is_active = false;
         game_over = true;
         break;
-      }
-    }
-  }
-}
-
-void reset_bullets() {
-  for (int i = 0; i < MAX_BULLETS; i++) {
-    bullets[i].is_active = false;
-  }
-}
-void update_bullet() {
-  for (int id = 0; id < MAX_BULLETS; id++) {
-
-    if (bullets[id].is_active) {
-      Vec2 bullet_sprt_size = sprite_size_px(bullets[id].sprt);
-      bullets[id].position.y -= BULLET_SPEED;
-      if (bullets[id].position.y < -bullet_sprt_size.y) {
-        bullets[id].is_active = false;
-      }
-    }
-  }
-
-  // checks collision bullet with enemies
-
-  for (int i = 0; i < MAX_BULLETS; i++) {
-    if (bullets[i].is_active) {
-      Vec2 bullet_sprt_size = sprite_size_px(bullets[i].sprt);
-
-      for (int j = 0; j < MAX_ENEMIES; j++) {
-        if (enemies[j].is_active) {
-          Vec2 enemy_sprt_size = sprite_size_px(enemies[j].sprt);
-          bool is_collided =
-              is_colliding_aabb(bullets[i].position, bullet_sprt_size,
-                                enemies[j].position, enemy_sprt_size);
-
-          if (is_collided) {
-            enemies[j].is_active = false;
-            bullets[i].is_active = false;
-            score += 1;
-            break;
-          }
-        }
       }
     }
   }
