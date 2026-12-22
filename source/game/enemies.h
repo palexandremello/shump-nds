@@ -13,10 +13,10 @@ typedef struct {
   bool is_active;
 } Enemy;
 
-void enemies_init();
-void enemies_update();
-void enemies_draw();
-void enemies_reset();
+void enemies_init(void);
+void enemies_update(void);
+void enemies_draw(void);
+void enemies_reset(void);
 
 Enemy *enemies_get(void);
 
