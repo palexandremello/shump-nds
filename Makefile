@@ -2,11 +2,11 @@
 #
 # SPDX-FileContributor: Antonio Niño Díaz, 2023-2026
 
-export BLOCKSDS			?= /opt/blocksds/core
-export BLOCKSDSEXT		?= /opt/blocksds/external
-
 export WONDERFUL_TOOLCHAIN	?= /opt/wonderful
 ARM_NONE_EABI_PATH	?= $(WONDERFUL_TOOLCHAIN)/toolchain/gcc-arm-none-eabi/bin/
+
+export BLOCKSDS			?= $(WONDERFUL_TOOLCHAIN)/thirdparty/blocksds/core
+export BLOCKSDSEXT		?= $(WONDERFUL_TOOLCHAIN)/thirdparty/blocksds/external
 
 # User config
 # ===========
@@ -19,7 +19,7 @@ GAME_AUTHOR	:= blocksds.skylyrac.net
 GAME_ICON	:= icon.gif
 
 # A compile_commands.json file is created if this is set to 1
-COMPDB		:= 0
+COMPDB		:= 1
 
 # DLDI and internal SD slot of DSi
 # --------------------------------
@@ -240,9 +240,13 @@ ifeq ($(COMPDB),1)
 # Add an additional dependency to the "all" rule
 all: compile_commands.json
 
+NEWLIB_INCLUDE	:= $(abspath $(ARM_NONE_EABI_PATH)../arm-none-eabi/include)
+
 compile_commands.json: $(OBJS)
 	@echo "  MERGE   compile_commands.json"
 	$(V)$(WONDERFUL_TOOLCHAIN)/bin/wf-compile-commands-merge $@ $(patsubst %.o,%.cc.json,$^)
+	@# clangd doesn't know GCC's newlib headers; add them after the compiler
+	$(V)sed -i 's|\("arguments": \["[^"]*"\)|\1, "-idirafter", "$(NEWLIB_INCLUDE)"|g' $@
 endif
 
 # Rules

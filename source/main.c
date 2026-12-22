@@ -11,6 +11,9 @@
 InputState g_input = {0};
 
 int main(int argc, char **argv) {
+
+
+  
   srand(time(NULL));
   videoSetMode(MODE_0_2D);
 

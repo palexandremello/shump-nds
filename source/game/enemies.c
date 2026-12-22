@@ -10,7 +10,8 @@ static Hitbox enemy_hitbox;
 void enemies_init() {
   enemy_sprt = sprite_create(enemyTiles, enemyTilesLen, SpriteSize_32x32);
   dmaCopy(enemyPal, SPRITE_PALETTE + (16 * 2), enemyPalLen);
-  enemy_hitbox = hitbox_create(0, 0, 32, 32);
+  // enemy_hitbox = hitbox_create(0, 0, 32, 32);
+  enemy_hitbox = hitbox_create(0, 8, 32, 14);
 }
 
 void enemies_update() {
