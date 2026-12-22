@@ -54,6 +54,10 @@ Vec2 sprite_size_px(const Sprite *sprite) {
     break;
   }
 
+  case SpriteSize_8x16: {
+    v = vec2_create(8, 16);
+  }
+
   default: {
     break;
   }

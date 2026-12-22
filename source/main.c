@@ -16,18 +16,8 @@
 #define GLYPH_WIDTH 8
 #define SCREEN_WIDTH 256
 #define SCREEN_HEIGHT 192
-#define MAX_ENEMIES 16
 
-#define SPEED 2
-
-#define ENEMY_BULLET_SPEED 2
-#define ENEMY_SPEED 2
-
-typedef struct {
-  Vec2 position;
-  const Sprite *sprt;
-  bool is_active;
-} Enemy;
+#define SPEED 3
 
 typedef struct {
   Vec2 position;
@@ -43,8 +33,7 @@ void reset_game();
 // Bullet game methods
 void check_bullet_hits(void);
 // Enemy Methods
-void update_enemies();
-void reset_enemies();
+void check_enemies_hits(void);
 
 // Player Controller
 PlayerShip ship = {0};
@@ -52,10 +41,6 @@ void create_player_ship();
 // estado do jogo
 InputState g_input = {0};
 
-Sprite enemy_sprt = {0};
-Enemy enemies[MAX_ENEMIES];
-
-int enemy_spawn_timer = 60;
 int score = 0;
 int bg = 0;
 int scroll_y = 0;
@@ -76,7 +61,7 @@ int main(int argc, char **argv) {
 
   bg = bgInit(0, BgType_Text4bpp, BgSize_T_256x256, 0, 1);
 
-  dmaCopy(shipPal, SPRITE_PALETTE, shipPalLen);
+  dmaCopy(nave01Pal, SPRITE_PALETTE, nave01PalLen);
   dmaCopy(enemyPal, SPRITE_PALETTE + (16 * 2), enemyPalLen);
 
   dmaCopy(darkPurpleTiles, bgGetGfxPtr(bg), darkPurpleTilesLen);

@@ -8,7 +8,7 @@ static Bullet bullets[MAX_BULLETS];
 Bullet *bullets_get(void) { return bullets; }
 
 void bullets_init() {
-  bullet_sprite = sprite_create(tiro01Tiles, tiro01TilesLen, SpriteSize_64x32);
+  bullet_sprite = sprite_create(tiro01Tiles, tiro01TilesLen, SpriteSize_8x16);
   dmaCopy(tiro01Pal, SPRITE_PALETTE + 16, tiro01PalLen);
 }
 

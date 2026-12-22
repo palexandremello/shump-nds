@@ -3,7 +3,7 @@
 
 #include "engine/sprite.h"
 #define MAX_BULLETS 16
-#define BULLET_SPEED 2
+#define BULLET_SPEED 10
 
 typedef struct {
   Vec2 position;
