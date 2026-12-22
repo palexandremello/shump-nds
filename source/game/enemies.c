@@ -6,10 +6,11 @@ static Sprite enemy_sprt;
 static Enemy enemies[MAX_ENEMIES];
 
 static int enemy_spawn_timer = 60;
-
+static Hitbox enemy_hitbox;
 void enemies_init() {
   enemy_sprt = sprite_create(enemyTiles, enemyTilesLen, SpriteSize_32x32);
   dmaCopy(enemyPal, SPRITE_PALETTE + (16 * 2), enemyPalLen);
+  enemy_hitbox = hitbox_create(0, 0, 32, 32);
 }
 
 void enemies_update() {
@@ -21,6 +22,7 @@ void enemies_update() {
       if (!enemies[i].is_active) {
         enemies[i].is_active = true;
         Vec2 enemy_sprt_size = sprite_size_px(&enemy_sprt);
+        enemies[i].hitbox = enemy_hitbox;
         int x = rand() % (SCREEN_WIDTH - enemy_sprt_size.x + 1);
         enemies[i].sprt = &enemy_sprt;
         enemies[i].position.x = x;

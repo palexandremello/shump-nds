@@ -1,15 +1,16 @@
 #include "bullets.h"
-#include <bullet.h>
 #include <tiro01.h>
 
 static Sprite bullet_sprite;
 static Bullet bullets[MAX_BULLETS];
+static Hitbox bullet_hitbox;
 
 Bullet *bullets_get(void) { return bullets; }
 
 void bullets_init() {
   bullet_sprite = sprite_create(tiro01Tiles, tiro01TilesLen, SpriteSize_8x16);
   dmaCopy(tiro01Pal, SPRITE_PALETTE + 16, tiro01PalLen);
+  bullet_hitbox = hitbox_create(0, 0, 8, 16);
 }
 
 void bullets_fire(Vec2 origin) {
@@ -18,6 +19,7 @@ void bullets_fire(Vec2 origin) {
     if (!bullets[id].is_active) {
       bullets[id].is_active = true;
       bullets[id].sprt = &bullet_sprite;
+      bullets[id].hitbox = bullet_hitbox;
 
       Vec2 bullet_size = sprite_size_px(bullets[id].sprt);
 

@@ -28,14 +28,12 @@ static void check_bullet_hits(void) {
 
   for (int i = 0; i < MAX_BULLETS; i++) {
     if (bullets[i].is_active) {
-      Vec2 bullet_sprt_size = sprite_size_px(bullets[i].sprt);
 
       for (int j = 0; j < MAX_ENEMIES; j++) {
         if (enemies[j].is_active) {
-          Vec2 enemy_sprt_size = sprite_size_px(enemies[j].sprt);
           bool is_collided =
-              is_colliding_aabb(bullets[i].position, bullet_sprt_size,
-                                enemies[j].position, enemy_sprt_size);
+              is_colliding_hitbox(bullets[i].position, bullets[i].hitbox,
+                                  enemies[j].position, enemies[j].hitbox);
 
           if (is_collided) {
             enemies[j].is_active = false;
@@ -52,13 +50,11 @@ static void check_bullet_hits(void) {
 static void check_ship_hits(void) {
   Enemy *enemies = enemies_get();
   PlayerShip *ship = player_get();
-  Vec2 ship_size = sprite_size_px(&ship->sprt);
   for (int i = 0; i < MAX_ENEMIES; i++) {
     if (enemies[i].is_active) {
 
-      Vec2 enemy_sprt_size = sprite_size_px(enemies[i].sprt);
-      bool is_collided = is_colliding_aabb(enemies[i].position, enemy_sprt_size,
-                                           ship->position, ship_size);
+      bool is_collided = is_colliding_hitbox(
+          enemies[i].position, enemies[i].hitbox, ship->position, ship->hitbox);
 
       if (is_collided) {
         enemies[i].is_active = false;
