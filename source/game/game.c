@@ -13,6 +13,8 @@ static int bg = 0;
 static int scroll_y = 0;
 static bool game_over = false;
 static bool debug_mode = false;
+static bool r_held = false;
+static bool l_held = false;
 
 static void reset_game(void) {
   game_over = false;
@@ -92,6 +94,9 @@ void game_update(const InputState *input) {
     return;
   }
 
+  r_held = input->held & KEY_R;
+  l_held = input->held & KEY_L;
+
   if (is_action_just_pressed(input, KEY_R))
     debug_mode = !debug_mode;
 
@@ -145,6 +150,8 @@ void game_render(void) {
   player_draw();
   bullets_draw();
   enemies_draw();
+  printf("R: %d\n", r_held);
+  printf("L: %d\n", l_held);
 
   printf("Total Score: %d\n", score);
 
