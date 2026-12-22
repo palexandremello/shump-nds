@@ -1,6 +1,7 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include "engine/collision.h"
 #include "engine/gmath.h"
 #include "engine/input.h"
 #include "engine/sprite.h"
@@ -10,6 +11,7 @@
 typedef struct {
   Vec2 position;
   Sprite sprt;
+  Hitbox hitbox;
 } PlayerShip;
 
 void player_init(void);
