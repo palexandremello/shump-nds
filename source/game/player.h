@@ -5,7 +5,7 @@
 #include "engine/input.h"
 #include "engine/sprite.h"
 
-#define SPEED 3
+#define PLAYER_SPEED 3
 
 typedef struct {
   Vec2 position;

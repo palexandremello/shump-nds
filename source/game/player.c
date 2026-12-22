@@ -13,17 +13,17 @@ void player_update(const InputState *input) {
   Vec2 ship_size = sprite_size_px(&ship.sprt);
 
   if (input->held & KEY_LEFT)
-    ship.position.x -= SPEED;
+    ship.position.x -= PLAYER_SPEED;
 
   if (input->held & KEY_RIGHT)
-    ship.position.x += SPEED;
+    ship.position.x += PLAYER_SPEED;
 
   if (input->held & KEY_UP) {
-    ship.position.y -= SPEED;
+    ship.position.y -= PLAYER_SPEED;
   }
 
   if (input->held & KEY_DOWN) {
-    ship.position.y += SPEED;
+    ship.position.y += PLAYER_SPEED;
   }
 
   if (ship.position.y < 0) {
