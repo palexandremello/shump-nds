@@ -4,9 +4,9 @@
 #include "engine/sprite.h"
 #include "game/bullets.h"
 #include "game/enemies.h"
+#include "game/player.h"
 
 #include <darkPurple.h>
-#include <nave01.h>
 #include <nds.h>
 #include <ship.h>
 #include <stdio.h>
@@ -14,29 +14,17 @@
 
 #define MS_TO_FRAMES(ms) ((ms) * 60 / 1000)
 #define GLYPH_WIDTH 8
-#define SCREEN_WIDTH 256
-#define SCREEN_HEIGHT 192
-
-#define SPEED 3
-
-typedef struct {
-  Vec2 position;
-  Sprite sprt;
-} PlayerShip;
 
 void update_game(const InputState *input);
-void render();
+void render(void);
 
 // game loop pattern
-void reset_game();
+void reset_game(void);
 
 // Collisions method
 void check_bullet_hits(void);
 void check_ship_hits(void);
 
-// Player Controller
-PlayerShip ship = {0};
-void create_player_ship();
 // estado do jogo
 InputState g_input = {0};
 
@@ -53,19 +41,15 @@ int main(int argc, char **argv) {
   vramSetBankB(VRAM_B_MAIN_BG_0x06000000);
   oamInit(&oamMain, SpriteMapping_1D_32, false);
 
-  ship.sprt = sprite_create(nave01Tiles, nave01TilesLen, SpriteSize_64x32);
-
   enemies_init();
   bullets_init();
+  player_init();
 
   bg = bgInit(0, BgType_Text4bpp, BgSize_T_256x256, 0, 1);
-
-  dmaCopy(nave01Pal, SPRITE_PALETTE, nave01PalLen);
 
   dmaCopy(darkPurpleTiles, bgGetGfxPtr(bg), darkPurpleTilesLen);
   dmaCopy(darkPurpleMap, bgGetMapPtr(bg), darkPurpleMapLen);
   dmaCopy(darkPurplePal, BG_PALETTE, darkPurplePalLen);
-  create_player_ship();
 
   consoleDemoInit();
 
@@ -80,7 +64,6 @@ int main(int argc, char **argv) {
 
 void update_game(const InputState *input) {
   // check game over
-  Vec2 ship_size = sprite_size_px(&ship.sprt);
 
   if (game_over) {
     if (is_action_just_pressed(input, KEY_START)) {
@@ -90,42 +73,16 @@ void update_game(const InputState *input) {
   }
 
   if (is_action_just_pressed(input, KEY_A)) {
+    PlayerShip *ship = player_get();
+    Vec2 ship_size = sprite_size_px(&ship->sprt);
     Vec2 origin =
-        vec2_create(ship.position.x + (ship_size.x >> 1), ship.position.y);
+        vec2_create(ship->position.x + (ship_size.x >> 1), ship->position.y);
 
     bullets_fire(origin);
   }
 
-  if (input->held & KEY_LEFT)
-    ship.position.x -= SPEED;
-
-  if (input->held & KEY_RIGHT)
-    ship.position.x += SPEED;
-
-  if (input->held & KEY_UP) {
-    ship.position.y -= SPEED;
-  }
-
-  if (input->held & KEY_DOWN) {
-    ship.position.y += SPEED;
-  }
-
-  if (ship.position.y < 0) {
-    ship.position.y = 0;
-  }
-
-  if (ship.position.y > SCREEN_HEIGHT - ship_size.y) {
-    ship.position.y = SCREEN_HEIGHT - ship_size.y;
-  }
-
-  if (ship.position.x < 0) {
-    ship.position.x = 0;
-  }
-
-  if (ship.position.x > SCREEN_WIDTH - ship_size.x) {
-    ship.position.x = SCREEN_WIDTH - ship_size.x;
-  }
   // mover
+  player_update(input);
   bullets_update();
   enemies_update();
 
@@ -142,7 +99,7 @@ void render(void) {
   bgSetScroll(bg, 0, scroll_y);
   bgUpdate();
 
-  draw_sprite(&ship.sprt, ship.position, 0);
+  player_draw();
   bullets_draw();
   enemies_draw();
 
@@ -156,12 +113,10 @@ void render(void) {
 void reset_game() {
   game_over = false;
   score = 0;
-  create_player_ship();
+  player_reset();
   bullets_reset();
   enemies_reset();
 }
-
-void create_player_ship() { ship.position = vec2_create(100, 168); };
 
 void check_bullet_hits(void) {
 
@@ -194,13 +149,14 @@ void check_bullet_hits(void) {
 
 void check_ship_hits(void) {
   Enemy *enemies = enemies_get();
-  Vec2 ship_size = sprite_size_px(&ship.sprt);
+  PlayerShip *ship = player_get();
+  Vec2 ship_size = sprite_size_px(&ship->sprt);
   for (int i = 0; i < MAX_ENEMIES; i++) {
     if (enemies[i].is_active) {
 
       Vec2 enemy_sprt_size = sprite_size_px(enemies[i].sprt);
       bool is_collided = is_colliding_aabb(enemies[i].position, enemy_sprt_size,
-                                           ship.position, ship_size);
+                                           ship->position, ship_size);
 
       if (is_collided) {
         enemies[i].is_active = false;
