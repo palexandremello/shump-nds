@@ -1,0 +1,12 @@
+# Build
+build/
+*.nds
+*.elf
+*.map
+
+# clangd (gerado, com caminhos da sua máquina)
+.cache/
+compile_commands.json
+
+# Config local do editor
+.vscode/
