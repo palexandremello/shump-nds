@@ -1,6 +1,7 @@
 #ifndef ENEMIES_H
 #define ENEMIES_H
 
+#include "engine/collision.h"
 #include "engine/gmath.h"
 #include "engine/sprite.h"
 
@@ -10,6 +11,7 @@
 typedef struct {
   Vec2 position;
   const Sprite *sprt;
+  Hitbox hitbox;
   bool is_active;
 } Enemy;
 
