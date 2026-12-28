@@ -1,8 +1,10 @@
 #include "game/game.h"
 #include "engine/collision.h"
 #include "engine/debug.h"
+#include "game/boss.h"
 #include "game/bullets.h"
 #include "game/enemies.h"
+#include "game/boss.h"
 #include "game/player.h"
 #include <darkPurple.h>
 
@@ -72,6 +74,7 @@ static void check_ship_hits(void) {
 void game_init(void) {
   oamInit(&oamMain, SpriteMapping_1D_32, false);
   debug_init();
+  boss_init();
   enemies_init();
   bullets_init();
   player_init();
@@ -113,7 +116,8 @@ void game_update(const InputState *input) {
   player_update(input);
   bullets_update();
   enemies_update();
-
+  boss_update();
+  
   // colisões
   check_bullet_hits();
   check_ship_hits();
@@ -150,6 +154,7 @@ void game_render(void) {
   player_draw();
   bullets_draw();
   enemies_draw();
+  boss_draw();
   printf("R: %d\n", r_held);
   printf("L: %d\n", l_held);
 
